@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AutoLab — Desafio de Automação Industrial</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Cabeçalho fixo com pontuação e progresso -->
+  <header class="topbar" id="topbar" hidden>
+    <div class="topbar-brand">
+      <span class="brand-dot"></span>
+      <span>AutoLab</span>
+    </div>
+    <div class="topbar-stats">
+      <div class="stat-pill" aria-label="Fase atual">
+        <span class="stat-label">Fase</span>
+        <strong id="hud-phase">1/3</strong>
+      </div>
+      <div class="stat-pill score-pill" aria-label="Pontuação">
+        <span class="stat-label">Pontos</span>
+        <strong id="hud-score">0</strong>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-container">
+    <!-- TELA INICIAL -->
+    <section class="screen active" id="screen-home">
+      <div class="hero-card">
+        <div class="badge">⚙️ Educação Industrial Interativa</div>
+        <h1 class="hero-title">
+          Auto<span>Lab</span>
+        </h1>
+        <p class="hero-subtitle">
+          Desafio de Automação Industrial
+        </p>
+        <p class="hero-desc">
+          Assuma o controle de uma fábrica inteligente! Complete 3 desafios práticos sobre
+          <strong>malha de controle</strong>, <strong>sensores industriais</strong> e
+          <strong>lógica de CLP</strong> para ganhar o selo de Mestre da Automação.
+        </p>
+
+        <div class="phase-preview-grid">
+          <div class="preview-item">
+            <span class="preview-icon">🔄</span>
+            <strong>Fase 1</strong>
+            <span>Monte o Ciclo</span>
+          </div>
+          <div class="preview-item">
+            <span class="preview-icon">📡</span>
+            <strong>Fase 2</strong>
+            <span>Escolha o Sensor</span>
+          </div>
+          <div class="preview-item">
+            <span class="preview-icon">🧠</span>
+            <strong>Fase 3</strong>
+            <span>Lógica do CLP</span>
+          </div>
+        </div>
+
+        <button class="btn btn-primary btn-lg" id="btn-start">
+          Iniciar Desafio ▶
+        </button>
+      </div>
+    </section>
+
+    <!-- FASE 1: MONTE O CICLO DE AUTOMAÇÃO -->
+    <section class="screen" id="screen-phase1">
+      <div class="card">
+        <div class="phase-header">
+          <span class="badge">Fase 1 de 3</span>
+          <h2>Monte o Ciclo de Controle</h2>
+          <p>
+            Toque nas etapas abaixo <strong>na ordem correta</strong> para formar um sistema de automação
+            em malha fechada (do início ao feedback).
+          </p>
+        </div>
+
+        <!-- Barra visual dos 5 slots do ciclo -->
+        <div class="slots-container" id="p1-slots" aria-label="Ordem escolhida"></div>
+
+        <!-- Banco de cartas embaralhadas -->
+        <div class="choices-grid" id="p1-choices"></div>
+
+        <!-- Feedback educativo -->
+        <div class="feedback-box" id="p1-feedback" hidden></div>
+
+        <div class="actions-row">
+          <button class="btn btn-secondary" id="p1-reset">↺ Limpar</button>
+          <button class="btn btn-primary" id="p1-next" hidden>Próxima Fase →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- FASE 2: ESCOLHA O SENSOR CERTO -->
+    <section class="screen" id="screen-phase2">
+      <div class="card">
+        <div class="phase-header">
+          <span class="badge">Fase 2 de 3</span>
+          <h2>Escolha o Sensor Ideal</h2>
+          <p>
+            Analise a situação da linha de produção e selecione o sensor mais adequado.
+          </p>
+        </div>
+
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" id="p2-progress" style="width: 25%"></div>
+        </div>
+        <p class="scenario-counter" id="p2-counter">Cenário 1 de 4</p>
+
+        <div class="scenario-box">
+          <div class="scenario-icon" id="p2-icon">🥫</div>
+          <h3 id="p2-title">Detectar latas de alumínio</h3>
+          <p id="p2-desc">...</p>
+        </div>
+
+        <div class="options-grid" id="p2-options"></div>
+
+        <div class="feedback-box" id="p2-feedback" hidden></div>
+
+        <div class="actions-row">
+          <button class="btn btn-primary" id="p2-next" hidden>Próximo Cenário →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- FASE 3: LÓGICA DO CLP E SIMULAÇÃO DA ESTEIRA -->
+    <section class="screen" id="screen-phase3">
+      <div class="card">
+        <div class="phase-header">
+          <span class="badge">Fase 3 de 3</span>
+          <h2>Programe a Lógica do CLP</h2>
+          <p>
+            O CLP (Controlador Lógico Programável) toma decisões usando regras
+            <strong>SE → ENTÃO</strong>. Complete as 3 regras e teste na linha de produção!
+          </p>
+        </div>
+
+        <!-- Mini simulador visual da esteira -->
+        <div class="factory-sim" id="factory-sim">
+          <div class="sim-header">
+            <span class="sim-title">🏭 Linha de Produção 01</span>
+            <span class="sim-led" id="sim-led">AGUARDANDO</span>
+          </div>
+          <div class="conveyor">
+            <div class="conveyor-belt" id="conveyor-belt"></div>
+            <div class="conveyor-item item-ok" id="sim-item">📦</div>
+            <div class="sensor-gate" title="Sensor Óptico">📡</div>
+          </div>
+          <div class="sim-status-row">
+            <div class="sim-chip" id="chip-fan">🌀 Ventilador: <strong>OFF</strong></div>
+            <div class="sim-chip" id="chip-piston">🦾 Descarte: <strong>OFF</strong></div>
+            <div class="sim-chip" id="chip-stop">🛑 Parada: <strong>OFF</strong></div>
+          </div>
+        </div>
+
+        <!-- Regras do CLP -->
+        <div class="plc-rules" id="p3-rules">
+          <div class="rule-card">
+            <div class="rule-if">
+              <span class="logic-tag">SE</span>
+              <span>Temperatura do motor &gt; 80°C</span>
+            </div>
+            <div class="rule-then">
+              <span class="logic-tag then-tag">ENTÃO</span>
+              <select id="rule-1" aria-label="Ação para temperatura alta">
+                <option value="">Selecione a ação...</option>
+                <option value="acelerar">Aumentar velocidade da esteira</option>
+                <option value="ventilador">Ligar ventilador de resfriamento</option>
+                <option value="pistao">Acionar pistão de descarte</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="rule-card">
+            <div class="rule-if">
+              <span class="logic-tag">SE</span>
+              <span>Sensor detecta peça defeituosa</span>
+            </div>
+            <div class="rule-then">
+              <span class="logic-tag then-tag">ENTÃO</span>
+              <select id="rule-2" aria-label="Ação para peça defeituosa">
+                <option value="">Selecione a ação...</option>
+                <option value="pistao">Acionar pistão de descarte</option>
+                <option value="ventilador">Ligar ventilador de resfriamento</option>
+                <option value="nada">Ignorar e seguir produção</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="rule-card">
+            <div class="rule-if">
+              <span class="logic-tag">SE</span>
+              <span>Botão de emergência acionado</span>
+            </div>
+            <div class="rule-then">
+              <span class="logic-tag then-tag">ENTÃO</span>
+              <select id="rule-3" aria-label="Ação para botão de emergência">
+                <option value="">Selecione a ação...</option>
+                <option value="ventilador">Ligar ventilador de resfriamento</option>
+                <option value="acelerar">Aumentar velocidade da esteira</option>
+                <option value="parar">Parar a esteira imediatamente</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="feedback-box" id="p3-feedback" hidden></div>
+
+        <div class="actions-row">
+          <button class="btn btn-primary" id="p3-test">Testar na Fábrica ▶</button>
+          <button class="btn btn-success" id="p3-finish" hidden>Ver Resultado Final 🏆</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TELA FINAL -->
+    <section class="screen" id="screen-result">
+      <div class="card result-card">
+        <div class="trophy-icon" id="result-trophy">🏆</div>
+        <div class="badge" id="result-badge">Desafio Concluído!</div>
+        <h2 id="result-title">Mestre da Automação</h2>
+        <p class="result-subtitle" id="result-message">
+          Você dominou os conceitos de malha de controle, sensores e lógica de CLP!
+        </p>
+
+        <div class="score-summary">
+          <div class="score-big">
+            <span id="final-score">0</span>
+            <small>pontos</small>
+          </div>
+          <p class="score-max">Máximo possível: 300 pontos</p>
+        </div>
+
+        <div class="summary-list">
+          <div class="summary-item">
+            <span>🔄 Fase 1 — Ciclo de Controle</span>
+            <strong id="sum-p1">0 pts</strong>
+          </div>
+          <div class="summary-item">
+            <span>📡 Fase 2 — Sensores Industriais</span>
+            <strong id="sum-p2">0 pts</strong>
+          </div>
+          <div class="summary-item">
+            <span>🧠 Fase 3 — Lógica do CLP</span>
+            <strong id="sum-p3">0 pts</strong>
+          </div>
+        </div>
+
+        <button class="btn btn-primary btn-lg" id="btn-restart">
+          ↺ Jogar Novamente
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    AutoLab • Aplicação educativa em HTML, CSS e JavaScript
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
